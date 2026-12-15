@@ -308,6 +308,22 @@
       .rvd {
         color: var(--ok);
       }
+      .ex {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        overflow-x: auto;
+        font:
+          12.5px/1.45 ui-monospace,
+          Consolas,
+          monospace;
+        white-space: pre;
+        margin: 4px 0 8px;
+      }
+      .wk .note {
+        margin: 6px 0;
+      }
     </style>
   </head>
   <body>
@@ -326,6 +342,7 @@
       <main id="view"></main>
     </div>
     <script src="notes.js"></script>
+    <script src="examples.js"></script>
     <script>
       const MONTHS = [
         [
@@ -935,7 +952,7 @@
    <p><b>Java/Spring:</b> ${J12[n]}</p><p><b>DSA:</b> ${D12[n]}</p><p><b>Build / Interview:</b> ${O12[n]}</p><p><b>AI habit:</b> ${A12[n]}</p>
    <div class="row" style="margin:8px 0">${sel(WS, st, 'data-f="s"')}<label class="sub">Hours <input type="number" min="0" max="100" style="width:70px" data-f="h" value="${esc(w.h ?? "")}"></label></div>
    <textarea placeholder="Notes: what you learned, what is unclear…" data-f="n">${esc(w.n || "")}</textarea>
-   <details><summary>Interview questions (<span id="qw${n}">${c}/${qs.length}</span>)</summary>${qs.map(([id, x]) => `<label class="item ${S.q[id] ? "d" : ""}"><span><span class="tag">${TY[x[0]]}</span>${esc(x.slice(2))}</span><input type="checkbox" data-q="${id}"${S.q[id] ? " checked" : ""}></label>`).join("")}</details></div>`;
+   <details><summary>Interview questions (<span id="qw${n}">${c}/${qs.length}</span>)</summary>${qs.map(([id, x]) => `<label class="item ${S.q[id] ? "d" : ""}"><span><span class="tag">${TY[x[0]]}</span>${esc(x.slice(2))}</span><input type="checkbox" data-q="${id}"${S.q[id] ? " checked" : ""}></label>`).join("")}</details>${weekNotesHTML(n)}</div>`;
         }
         return h;
       }
@@ -983,6 +1000,39 @@
             });
         }
       });
+      const WN = [
+        [0, 6],
+        [4, 1, 2, 5],
+        [7, 8, 9, 10],
+        [13, 14, 15, 16],
+        [18, 11, 17, 19, 20, 21, 35],
+        [22, 23, 25, 26, 27, 28],
+        [29, 30, 31, 12],
+        [37, 38],
+        [36],
+        [24, 32, 33, 34],
+        [39, 40, 41],
+        [3],
+      ];
+      function weekNotes(n) {
+        const N = window.NOTES || [];
+        if (!N.length) return [];
+        if (n < 11) return WN[n];
+        return [
+          3,
+          ...N.map((_, i) => i).filter((i) => i != 3 && !S.rv[N[i].t]),
+        ];
+      }
+      function noteInner(n, i) {
+        const on = !!S.rv[n.t];
+        return `<h3>Concept notes</h3><ul>${n.n.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h3>Interview-ready answer</h3><div class="ans">${esc(n.a)}</div>${n.e ? `<h3>Example</h3><pre class="ex">${esc(n.e)}</pre>` : ""}<div class="trap"><b>Follow-up trap:</b> ${esc(n.x)}</div><label class="sub"><input type="checkbox" data-rv="${i}"${on ? " checked" : ""}> Revised</label>`;
+      }
+      function weekNotesHTML(n) {
+        const N = window.NOTES || [],
+          ids = weekNotes(n);
+        if (!ids.length) return "";
+        return `<details><summary>${n == 11 ? "Final revision: notes not yet marked revised" : "Notes, answers and examples"} (${ids.length})</summary>${ids.map((i) => `<details class="note"><summary><span class="tag">${esc(N[i].c)}</span> <b>${esc(N[i].t)}</b> <span class="rvd" ${S.rv[N[i].t] ? "" : "hidden"}>✓</span></summary>${noteInner(N[i], i)}</details>`).join("")}</details>`;
+      }
       function notesDone() {
         return (window.NOTES || []).filter((n) => S.rv[n.t]).length;
       }
@@ -995,7 +1045,7 @@
           `<div class="card"><div class="row"><input id="ns" placeholder="Search notes (e.g. N+1, Kafka, JWT)" style="flex:1;min-width:180px"><select id="nc">${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select><label class="sub"><input type="checkbox" id="no"> Hide revised</label></div><p class="sub" style="margin:8px 0 0"><span id="nrv">${notesDone()}/${N.length}</span> revised · <span id="ncount">${N.length} shown</span> · Say the interview answer aloud before you read it.</p></div>` +
           N.map((n, i) => {
             const on = !!S.rv[n.t];
-            return `<details class="note" data-note="${i}" data-cat="${esc(n.c)}" data-txt="${esc((n.t + " " + n.n.join(" ") + " " + n.a + " " + n.x).toLowerCase())}"><summary><span class="tag">${esc(n.c)}</span> <b>${esc(n.t)}</b> <span class="rvd" ${on ? "" : "hidden"}>✓</span></summary><h3>Concept notes</h3><ul>${n.n.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h3>Interview-ready answer</h3><div class="ans">${esc(n.a)}</div><div class="trap"><b>Follow-up trap:</b> ${esc(n.x)}</div><label class="sub"><input type="checkbox" data-rv="${i}"${on ? " checked" : ""}> Revised</label></details>`;
+            return `<details class="note" data-note="${i}" data-cat="${esc(n.c)}" data-txt="${esc((n.t + " " + n.n.join(" ") + " " + n.a + " " + n.x).toLowerCase())}"><summary><span class="tag">${esc(n.c)}</span> <b>${esc(n.t)}</b> <span class="rvd" ${on ? "" : "hidden"}>✓</span></summary>${noteInner(n, i)}</details>`;
           }).join("")
         );
       }
@@ -1021,11 +1071,16 @@
         const t = e.target;
         if (t.id == "nc" || t.id == "no") filterNotes();
         else if (t.dataset.rv != null) {
-          const n = window.NOTES[+t.dataset.rv];
+          const i = +t.dataset.rv,
+            n = window.NOTES[i];
           S.rv[n.t] = t.checked;
           save();
-          const d = t.closest("[data-note]");
-          d.querySelector(".rvd").hidden = !t.checked;
+          document.querySelectorAll('[data-rv="' + i + '"]').forEach((b) => {
+            b.checked = t.checked;
+            const d = b.closest("details"),
+              m = d && d.querySelector(".rvd");
+            if (m) m.hidden = !t.checked;
+          });
           if ($("nrv"))
             $("nrv").textContent = notesDone() + "/" + window.NOTES.length;
           filterNotes();
