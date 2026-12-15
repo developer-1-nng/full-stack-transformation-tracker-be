@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Full-Stack Transition Planner</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2333;--mut:#6b7385;--line:#e2e6ef;--acc:#3b5bdb;--acc2:#e8edff;--ok:#2f9e6b;--warn:#d9822b;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151d;--card:#1b2030;--ink:#e8ebf4;--mut:#98a1b8;--line:#2b3247;--acc:#7c93ff;--acc2:#252c47;--ok:#4cc38a;--warn:#f0a050;--bad:#f06b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151d;--card:#1b2030;--ink:#e8ebf4;--mut:#98a1b8;--line:#2b3247;--acc:#7c93ff;--acc2:#252c47;--ok:#4cc38a;--warn:#f0a050;--bad:#f06b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;font-size:14px}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.bar{height:8px;background:var(--acc2);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.big{font-size:26px;font-weight:700}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
+textarea{width:100%;min-height:54px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc)}
+.wk{border-left:4px solid var(--line)}.wk.s1{border-left-color:var(--warn)}.wk.s2{border-left-color:var(--ok)}.wk.cur{box-shadow:0 0 0 2px var(--acc)}
+.wk p{margin:2px 0;font-size:13.5px}.wk b{font-weight:600}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600}.item .tag{margin-right:8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-weight:600;font-size:12px}
+.cat{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 4px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.item.d span{text-decoration:line-through;color:var(--mut)}
+#sync{font-size:12px;color:var(--mut)}
+@media(max-width:560px){.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Full-Stack Transition Planner</h1><div class="sub">Angular → Java + Spring Boot · 12-week plan · DSA · Capstone · Interviews · AI</div></div>
+  <div id="sync">Loading…</div>
+</header>
+<nav id="nav"></nav>
+<main id="view"></main>
+</div>
+<script>
+const MONTHS=[
+["Core Java: syntax, OOP (inheritance, polymorphism, interfaces vs abstract classes)","Arrays & Strings basics","Set up IDE/JDK/Maven, create a practice GitHub repo"],
+["Collections, Java 8 Streams/Lambdas/Optional, exceptions, multithreading basics","HashMap/HashSet, Two Pointers, Sliding Window","Rewrite 3–5 of your JS utilities in Java"],
+["Spring Core: DI, IoC, bean lifecycle; Spring Boot basics (auto-config, profiles, starters)","Recursion & Backtracking intro","Build your first Spring Boot REST endpoint"],
+["REST APIs (@RestController, validation, @ControllerAdvice); Spring Security + JWT/OAuth2","Linked List","Start Project 1: CRUD app with auth"],
+["SQL (joins, indexes, normalization); Spring Data JPA basics, entity mapping","Stack & Queue","Project 1: connect Angular frontend to Spring Boot"],
+["JPA advanced: relationships, lazy/eager, N+1, @Transactional; JUnit 5 + Mockito","Binary Trees & BST","Finish Project 1: tests + deploy"],
+["Microservices basics, API gateway concept, Kafka/RabbitMQ basics, Redis caching","Binary Search variants + Graphs (BFS/DFS)","Start Project 2: dashboard/analytics app"],
+["Docker for Spring Boot, Kubernetes basics, AWS basics or Render/Railway deploy","Graphs advanced (topological sort, Union-Find)","Project 2: enforce RBAC on the server"],
+["Review and fill Java/Spring gaps from Project 2","Dynamic Programming: 1D","Finish Project 2: polish, deploy, README"],
+["Deepen microservices patterns","Dynamic Programming: 2D","Start Project 3: 2 microservices + API gateway"],
+["Kafka/RabbitMQ hands-on integration","Heaps/Priority Queue + Greedy","Project 3: service-to-service communication"],
+["Finalize Project 3 backend, refactor","Backtracking advanced + Tries","Dockerize and deploy Project 3; publish all 3 on GitHub"],
+["LLD: design patterns (Factory, Singleton, Strategy, Observer), SOLID","Mixed review + timed practice","LLD exercise: parking lot / rate limiter"],
+["HLD: scalability, load balancing, caching, sharding, CAP theorem","Mixed review + timed practice","Map Project 3 architecture to HLD concepts"],
+["Build cheat sheets: Java internals, Spring annotations, JPA gotchas","Mock contests + weak-area focus","Start mock interviews; update resume and portfolio"],
+["Revise weak areas from mocks","Interview-pattern drills","Interview-intensive: 2–3 applications per week"],
+["Keep revising weak areas from mocks and real interviews","Interview-pattern drills","Applications + mocks continue"],
+["Final revision pass on Java/Spring","Final revision","Final push: applications, offer negotiation prep"]];
+const SUB=["Learn & take notes","Practice: foundational","Practice: medium / build","Review + self-assessment"];
+const TOPICS=[
+["Core Java","Syntax & basics"],["Core Java","OOP: inheritance, polymorphism, interfaces vs abstract"],["Core Java","Collections framework internals"],["Core Java","Java 8+: Streams, Lambdas, Optional"],["Core Java","Exception handling"],["Core Java","Multithreading basics"],["Core Java","Generics"],
+["Spring","Dependency Injection & IoC"],["Spring","Bean lifecycle & stereotype annotations"],["Spring","Boot auto-config, profiles, starters"],["Spring","@RestController & request mapping"],["Spring","Validation & @ControllerAdvice"],["Spring","Spring Security fundamentals"],["Spring","JWT + OAuth2 resource server"],
+["Data","SQL: joins, indexes, normalization"],["Data","Spring Data JPA & entity mapping"],["Data","Relationships (OneToMany etc.)"],["Data","Lazy vs eager, N+1 problem"],["Data","@Transactional & connection pooling"],["Data","JUnit 5 + Mockito"],
+["Backend+","Microservices basics"],["Backend+","API gateway"],["Backend+","Kafka / RabbitMQ basics"],["Backend+","Redis caching"],["Backend+","Docker for Spring Boot"],["Backend+","Kubernetes basics"],["Backend+","Cloud basics (AWS / Render)"],
+["System Design","Design patterns: Factory, Singleton, Strategy, Observer"],["System Design","SOLID principles"],["System Design","LLD: parking lot"],["System Design","LLD: rate limiter"],["System Design","Scalability & load balancing"],["System Design","Caching strategies"],["System Design","Database sharding"],["System Design","CAP theorem"],
+["Extras","Git branching/rebasing/PR flow"],["Extras","Postman / API testing"],["Extras","Basic Linux/shell"]];
+const PROJ=[["CRUD app with auth","Angular + Spring Boot + JWT + Postgres, deployed"],["Analytics dashboard","Angular + Spring Boot + JPA, D3/amCharts, server-side RBAC"],["Microservices project","2 Spring Boot services, Kafka/RabbitMQ, API gateway, Docker, deployed"]];
+const CHECK=["Resume updated with full-stack projects","Portfolio site updated","LinkedIn updated","Java/Spring/JPA cheat sheets done","DSA pattern cheat sheet done","System design notes ready","Clean READMEs on all 3 projects","Mock interview #1","Mock interview #2","Mock interview #3"];
+const TY={C:"Concept",K:"Code",S:"Scenario",T:"Tricky"};
+const Q=[
+["C|Four pillars of OOP, each with a real example","C|Abstract class vs interface: when to pick which (Java 8+ default methods)?","C|Overloading vs overriding; can you override static or private methods?","T|Why is String immutable? What is the String pool, and what does new String(\"a\") create?","T|== vs equals(): what is the equals/hashCode contract and what breaks if violated?","K|Reverse a string and check a palindrome without built-ins","K|Two numbers summing to a target: brute force, then optimal","S|Model a payment system with Card, UPI and NetBanking using OOP"],
+["C|How does HashMap work internally (hashing, buckets, treeification, resize)?","C|ArrayList vs LinkedList; HashMap vs ConcurrentHashMap vs Hashtable","C|Checked vs unchecked exceptions; try-with-resources; finally vs return","C|map vs flatMap; intermediate vs terminal ops; lazy evaluation in Streams","T|volatile vs synchronized; what is a deadlock and how do you avoid it?","K|Group employees by department and get the top earner of each using Streams","K|Longest substring without repeating characters (sliding window)","S|Two threads increment a shared counter and the total is wrong: diagnose and fix"],
+["C|IoC and DI; why constructor injection beats field injection","C|Bean scopes; a singleton holding a prototype bean: what goes wrong?","C|How does Spring Boot auto-configuration work (@SpringBootApplication breakdown)?","C|@Component vs @Service vs @Repository vs @Bean; @Primary vs @Qualifier","T|Circular dependency between beans: why it happens and how to fix it","K|Write a REST endpoint with dev and prod profile properties","K|Generate all subsets and permutations of an array using recursion","S|Config differs per environment and secrets must not be in the repo: your approach?"],
+["C|Idempotent HTTP methods; PUT vs PATCH; when to use 201, 400, 401, 403, 404, 409","C|Validation and global exception handling (@Valid, @ControllerAdvice)","C|Spring Security filter chain; authentication vs authorization","C|JWT structure, where to store it, access vs refresh token flow","T|How do you revoke a JWT before expiry? CSRF vs CORS for header-based JWT?","K|Reverse a linked list; detect a cycle and find where it starts","K|Merge two sorted lists; remove the nth node from the end","S|Design secure login and role-based access for admin and user APIs"],
+["C|INNER vs LEFT JOIN; WHERE vs HAVING; GROUP BY","C|What is an index, when can it hurt, clustered vs non-clustered?","C|Normalization (1NF to 3NF) vs denormalization trade-offs","C|JPA vs Hibernate vs Spring Data JPA; @GeneratedValue strategies","T|Second highest salary: give three different SQL solutions","K|Valid parentheses; min stack; next greater element","K|Implement a queue using two stacks","S|A query is slow on a 10M-row table: how do you investigate (EXPLAIN, indexes)?"],
+["C|N+1 problem: cause and fixes (fetch join, EntityGraph, batch size)","C|Lazy vs eager; LazyInitializationException; cascade and orphanRemoval","C|@Transactional: propagation, isolation levels, why self-invocation fails","C|Unit vs integration tests; @Mock vs @MockBean; @DataJpaTest, @WebMvcTest","T|Dirty checking, first-level cache; optimistic vs pessimistic locking","K|Level-order traversal; max depth; validate BST; lowest common ancestor","K|Write a JUnit + Mockito test for a service that calls a repository","S|Two users edit the same record at once: how do you prevent lost updates?"],
+["C|Monolith vs microservices; when NOT to use microservices","C|API gateway, service discovery, circuit breaker (Resilience4j)","C|Kafka: topic, partition, consumer group, offset; at-least-once vs exactly-once","C|Redis caching: cache-aside, TTL, eviction, stampede and penetration","T|Distributed transactions: Saga vs 2PC; how do you make consumers idempotent?","K|Binary search on a rotated array; first/last position; search on answer","K|Number of islands; clone graph; course schedule (cycle detection)","S|Order service calls a slow or down payment service: how do you protect it?"],
+["C|Container vs VM; Dockerfile layers; multi-stage build for Spring Boot","C|Kubernetes: pod, deployment, service, ConfigMap, liveness vs readiness probe","C|CI/CD stages you would set up for a Spring Boot service","C|AWS basics: EC2 vs ECS vs Lambda; S3; RDS; IAM roles","T|A pod is in CrashLoopBackOff: how do you debug it?","K|Topological sort (Kahn); union-find (components, redundant connection)","K|Dijkstra shortest path; word ladder","S|Zero-downtime deployment and rollback for a payments API: how?"],
+["C|Walk through an HTTP request from controller to DB and back in Spring Boot","C|Which SOLID principle did you violate in Project 2, and how did you fix it?","C|How did you enforce RBAC on the server (@PreAuthorize, method security)?","C|Dashboard API design: pagination, filtering, sorting","T|What would you change in Project 2 if traffic grew 100x?","K|Climbing stairs; house robber; coin change; longest increasing subsequence","K|Decode ways; word break","S|Walk me through the hardest bug in Project 2 and how you debugged it"],
+["C|Database per service: pros, cons, and keeping data consistent","C|Synchronous (REST/Feign) vs asynchronous (messaging) communication","C|Centralized config, logging and distributed tracing (correlation IDs)","C|Outbox, CQRS, event sourcing: what problem does each solve?","T|How do you version APIs without breaking existing clients?","K|0/1 knapsack; unique paths; LCS; edit distance","K|Min path sum; partition equal subset sum","S|Splitting a monolith: where do you cut first and why?"],
+["C|Consumer lag, rebalancing, partition keys and ordering guarantees","C|Dead-letter queue and retry strategy for failed messages","C|Kafka vs RabbitMQ: when to pick which","T|How do you avoid duplicate processing on retries?","K|Kth largest; top K frequent; merge K sorted lists; median from a stream","K|Meeting rooms II; task scheduler; jump game; gas station","S|Notification service must send each email/SMS exactly once: design it","C|Spring Kafka producer/consumer settings you would tune in production"],
+["C|Walk through Project 3 architecture on a whiteboard","C|Docker Compose vs Kubernetes for local vs production","C|Securing service-to-service calls (mTLS, JWT propagation)","T|Where are the single points of failure in Project 3, and how do you remove them?","K|N-Queens; combination sum; word search; subsets II","K|Implement a Trie; word search II; add/search word","S|How do you test microservices (contract tests, Testcontainers)?","C|Observability: logs, metrics, traces: what do you watch first in production?"],
+["C|SOLID with a violation and a fix for each principle","C|Singleton (thread-safe), Factory, Strategy, Observer, Builder: when to use each","C|Composition vs inheritance; dependency inversion in Spring","K|Design a parking lot (classes, relationships, extensibility)","K|Design an LRU cache: LinkedHashMap first, then from scratch in O(1)","K|Design a rate limiter (token bucket)","S|Design a BookMyShow-style booking system; handle concurrent seat booking","T|Where would State and Command patterns fit in an order workflow?"],
+["C|Vertical vs horizontal scaling; stateless services; load-balancing algorithms","C|CAP and PACELC with a real database example; eventual consistency","C|Caching layers (CDN, Redis, DB) and invalidation strategies","C|SQL vs NoSQL; sharding vs replication; consistent hashing","S|Design a URL shortener (estimates, schema, ID generation, scaling)","S|Design a notification system, chat app or news feed at a high level","S|Design a wallet/payment system focusing on consistency and idempotency","T|Back-of-envelope: 10M daily users, 100 requests each: QPS and storage?"],
+["C|Tell me about yourself and why you are moving from Angular to full-stack (60 seconds)","C|Explain your strongest project end-to-end: problem, design, trade-offs, results","T|How do your frontend skills help a backend team?","S|Tell me about a disagreement with a teammate or a design decision","S|Tell me about a production incident and what you learned","K|Solve a medium DSA problem on a shared editor, thinking aloud (35 min)","C|Java 17/21 features: records, sealed classes, pattern matching, virtual threads","C|Rapid-fire: 20 Spring Boot annotations in 2 minutes"],
+["K|Spot the pattern in 5 new problems (sliding window, two pointers, fast/slow)","K|Intervals: merge, insert, non-overlapping","K|Prefix sum + hashmap: subarray sum equals K","K|Monotonic stack: daily temperatures, largest rectangle","K|Bit manipulation: single number, counting bits","S|Explain approach, complexity and edge cases aloud for every solution","T|Optimise a working O(n²) solution: what do interviewers expect to hear?","C|Time and space complexity of standard collection operations"],
+["C|Salary and notice-period questions: how will you answer?","S|A Spring Boot endpoint returns 500 intermittently under load: your steps","S|Review a pull request: what do you check (naming, tests, security, N+1)?","C|REST vs GraphQL vs gRPC","T|Memory leak in a Java service: how do you find it (heap dump, GC logs)?","C|JVM basics: heap vs stack, GC types (G1), class loading","C|ExecutorService, CompletableFuture, thread pool sizing","K|One full mock: DSA + Spring + system design in a single sitting"],
+["C|Revise your top 20 Java and Spring questions from earlier months","K|Re-solve your Revisit DSA problems without notes","S|Full system design mock: any HLD topic in 45 minutes","S|Behavioural stories: leadership, conflict, failure, ownership (STAR)","C|Questions you will ask the interviewer (team, stack, on-call, growth)","C|Salary negotiation: range, counter-offer, comparing offers","T|Explain why you moved from Angular to full-stack and your 3-year plan","K|Final mock with a peer; list weak spots for last-minute revision"]];
+const TABS=["Dashboard","Weekly Plan","DSA Log","Topics","Projects","Interview","AI Skills"];
+const DSA_TARGET=120;
+const today=()=>new Date().toISOString().slice(0,10);
+const blank=()=>({start:today(),w:{},t:{},p:{},d:[],c:{},a:[],q:{}});
+let S=blank(),tab=0,mon=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`;
+const addDays=(iso,n)=>{const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fmt=iso=>new Date(iso+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const curWeek=()=>Math.max(0,Math.min(11,Math.floor((new Date(today())-new Date(S.start))/6048e5)));
+const sel=(opts,val,cls)=>`<select ${cls}>${opts.map(o=>`<option${o==val?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+const WS=["Not Started","In Progress","Completed"],TS=["Not Started","In Progress","Done"];
+
+function setSync(t){$("sync").textContent=t}
+let pushT;
+async function push(){
+  try{const r=await fetch("api/progress",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
+    setSync(r.ok?"Saved to server":"Saved in this browser (server error "+r.status+")")}
+  catch(e){setSync("Saved in this browser only (server unreachable)")}
+}
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem("fsp",JSON.stringify(S))}catch(e){}
+  setSync("Saving…");clearTimeout(pushT);pushT=setTimeout(push,600);
+}
+function stats(){
+  const wc=Object.values(S.w).filter(x=>x.s=="Completed").length;
+  const td=TOPICS.filter((_,i)=>S.t[i]=="Done").length;
+  const ds=S.d.filter(x=>x.st=="Solved").length;
+  const pc=PROJ.filter((_,i)=>(S.p[i]||{}).s=="Completed").length;
+  const hrs=Object.values(S.w).reduce((a,x)=>a+(+x.h||0),0);
+  return{wc,td,ds,pc,hrs};
+}
+function dsa(){
+  const sv=S.d.filter(x=>x.st=="Solved"),c=l=>sv.filter(x=>x.df==l).length;
+  return `<div class="card"><h2>Log a problem</h2><div class="row"><input id="dn" placeholder="Problem name" style="flex:1;min-width:180px"><input id="dt" placeholder="Topic" style="width:140px">${sel(["Easy","Medium","Hard"],"Medium",'id="dd"')}${sel(["Solved","Attempted","Revisit"],"Solved",'id="ds"')}<button class="btn" id="da">Add</button></div></div>
+  <div class="card"><div class="row"><span class="big">${sv.length}</span><span class="sub">solved of ${DSA_TARGET} target · Easy ${c("Easy")} · Medium ${c("Medium")} · Hard ${c("Hard")} · Revisit ${S.d.filter(x=>x.st=="Revisit").length}</span></div>${bar(sv.length,DSA_TARGET)}</div>
+  <div class="card scroll"><table><tr><th>Date</th><th>Problem</th><th>Topic</th><th>Level</th><th>Status</th><th></th></tr>${[...S.d].map((x,k)=>[x,k]).reverse().map(([x,k])=>`<tr data-d="${k}"><td>${fmt(x.dt)}</td><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(x.df)}</td><td>${sel(["Solved","Attempted","Revisit"],x.st,"data-ds")}</td><td><button class="ghost" data-del="${k}">✕</button></td></tr>`).join("")||'<tr><td colspan="6" class="sub">No problems logged yet.</td></tr>'}</table></div>`;
+}
+function topics(){
+  let h="",last="";
+  TOPICS.forEach(([c,t],i)=>{if(c!=last){h+=`<div class="cat">${c}</div>`;last=c}const v=S.t[i]||"Not Started";h+=`<div class="item ${v=="Done"?"d":""}" data-t="${i}"><span>${esc(t)}</span>${sel(TS,v,"")}</div>`});
+  return `<div class="card">${h}</div>`;
+}
+function projects(){
+  return PROJ.map(([n,d],i)=>{const p=S.p[i]||{};return `<div class="card" data-p="${i}"><h2>Project ${i+1}: ${esc(n)}</h2><p class="sub">${esc(d)}</p><div class="row">${sel(WS,p.s||"Not Started","data-f=\"s\"")}<input data-f="g" placeholder="GitHub / live link (https://…)" value="${esc(p.g||"")}" style="flex:1;min-width:200px"></div><textarea data-f="n" placeholder="Notes, decisions, blockers…" style="margin-top:8px">${esc(p.n||"")}</textarea></div>`}).join("");
+}
+function interview(){
+  const done=CHECK.filter((_,i)=>S.c[i]).length;
+  return `<div class="card"><h2>Prep checklist · ${done}/${CHECK.length}</h2>${CHECK.map((t,i)=>`<label class="item ${S.c[i]?"d":""}"><span>${esc(t)}</span><input type="checkbox" data-c="${i}"${S.c[i]?" checked":""}></label>`).join("")}</div>
+  <div class="card"><h2>Applications</h2><div class="row"><input id="ac" placeholder="Company" style="width:150px"><input id="ar" placeholder="Role" style="width:150px">${sel(["Applied","Screening","Interviewing","Offer","Rejected"],"Applied",'id="as"')}<button class="btn" id="aa">Add</button></div></div>
+  <div class="card scroll"><table><tr><th>Date</th><th>Company</th><th>Role</th><th>Status</th><th></th></tr>${S.a.map((x,k)=>`<tr data-a="${k}"><td>${fmt(x.dt)}</td><td>${esc(x.c)}</td><td>${esc(x.r)}</td><td>${sel(["Applied","Screening","Interviewing","Offer","Rejected"],x.st,"data-as")}</td><td><button class="ghost" data-adel="${k}">✕</button></td></tr>`).join("")||'<tr><td colspan="5" class="sub">No applications yet.</td></tr>'}</table></div>`;
+}
+Q.push(["C|How do you use AI coding assistants day to day, and where do you NOT trust them?","S|AI generated a Spring controller that works: what do you check before merging?","T|How would you spot a hallucinated library or API method in AI-written code?","C|What is RAG? Explain embeddings, vector search and when you would use it","K|Call an LLM API from Spring Boot (Spring AI or WebClient) with timeout, retry and error handling","S|Design an AI chat feature for your app: prompts, cost control, caching, rate limits","T|Prompt injection and data leakage: how do you protect an LLM feature?","S|How do you test and evaluate non-deterministic AI output in production?"]);
+const QMAP=[[0],[1],[2],[3,4],[5],[6,10],[7],[8,11],[12],[13],[14,15],[16,17]];
+const J12=["Core Java: OOP, String, equals/hashCode, exceptions","Collections internals, Java 8 Streams/Optional, thread basics","Spring Core + Boot: DI, auto-config, profiles, REST controllers, validation","Spring Security + JWT/OAuth2; SQL: joins, indexes, normalization","Spring Data JPA: mappings, N+1, @Transactional; JUnit 5 + Mockito","Microservices basics, API gateway, Kafka/RabbitMQ, Redis caching","Docker, Kubernetes basics, CI/CD, deploy to AWS or Render","Capstone: finish features, tests, deploy, README","LLD: SOLID, design patterns; LRU cache, parking lot, rate limiter","HLD: scaling, caching, CAP, sharding; URL shortener, notification system","Cheat sheets + mock interviews (Java, Spring, system design)","Final revision of weak areas; applications"];
+const D12=["Arrays, Strings, HashMap (10 problems)","Two pointers, sliding window, binary search","Linked list, stack, queue","Recursion, backtracking basics, trees","BST, traversals, heaps / top-K","Graphs: BFS/DFS, islands, topological sort","Dynamic programming 1D","Dynamic programming 2D, greedy","Mixed medium set, timed","Mixed medium set, timed","Mock contest + Revisit list","Re-solve Revisit problems; pattern drills"];
+const O12=["Set up JDK, IDE, Maven; practice repo","Rewrite 3 of your JS utilities in Java","Start capstone: Spring Boot API + Angular UI","Capstone: JWT auth + roles","Capstone: Postgres + JPA + tests","Capstone: add Kafka/RabbitMQ event or Redis cache","Dockerize capstone and deploy","Polish: README, architecture diagram, demo","Apply design patterns to your capstone","Map capstone architecture to HLD concepts","Update resume, portfolio, LinkedIn; do 3 mocks","Apply to 10+ roles per week; negotiation prep"];
+const A12=["Ask AI to explain each Java concept, then quiz you; never paste answers blind","Have AI review your Stream code and suggest idiomatic versions","Scaffold controllers with Copilot/Claude Code, then read every line","Ask AI to threat-model your auth flow and find holes","Generate JUnit/Mockito tests with AI, then add the edge cases yourself","Compare broker choices with AI; verify against official docs","Let AI draft Dockerfile and CI; you debug the failing build","Add one AI feature to the capstone (Spring AI summary or chat); AI drafts README, you fix it","Use AI as an LLD interviewer; ask it to critique your classes","Practice HLD with AI as interviewer; ask for follow-ups","Run full AI mock interviews; log weak spots","AI-tailored resume and cover letters; you verify every claim"];
+function dashN(){
+  const s=stats(),i=curWeek(),ids=[...new Set(QMAP.flat())].flatMap(m=>Q[m].map((_,j)=>m+"."+j)).concat(Q[18].map((_,j)=>"18."+j)),qd=ids.filter(id=>S.q[id]).length;
+  return `<div class="card"><h2>Program start</h2><div class="row"><input type="date" id="st" value="${S.start}"><span class="sub">Week ${i+1} of 12 · ends ${fmt(addDays(S.start,83))}</span></div></div>
+  <div class="grid"><div class="card"><div class="sub">Weeks completed</div><div class="big">${s.wc}/12</div>${bar(s.wc,12)}</div>
+  <div class="card"><div class="sub">DSA solved</div><div class="big">${s.ds}/${DSA_TARGET}</div>${bar(s.ds,DSA_TARGET)}</div>
+  <div class="card"><div class="sub">Topics done</div><div class="big">${s.td}/${TOPICS.length}</div>${bar(s.td,TOPICS.length)}</div>
+  <div class="card"><div class="sub">Questions practiced</div><div class="big">${qd}/${ids.length}</div>${bar(qd,ids.length)}</div>
+  <div class="card"><div class="sub">Capstone</div><div class="big">${(S.p[0]||{}).s||"Not Started"}</div></div>
+  <div class="card"><div class="sub">Hours logged</div><div class="big">${s.hrs}</div></div></div>
+  <div class="card"><h2>This week · ${fmt(addDays(S.start,7*i))} – ${fmt(addDays(S.start,7*i+6))}</h2><p><b>Java/Spring:</b> ${J12[i]}</p><p><b>DSA:</b> ${D12[i]}</p><p><b>Build / Interview:</b> ${O12[i]}</p><p><b>AI habit:</b> ${A12[i]}</p><p class="sub">Aim for 15–20 hours per week and 1–2 DSA problems every day.</p><button class="btn" data-go="1">Open weekly plan</button></div>
+  <div class="card"><h2>Backup</h2><p class="sub">Progress is saved to the server and cached in this browser. Export downloads a JSON copy you can keep or commit; Import restores from one.</p><div class="row"><button class="ghost" id="ex">Export progress.json</button><label class="ghost" style="cursor:pointer">Import <input type="file" id="imf" accept=".json" hidden></label></div></div>`;
+}
+function weeklyN(){
+  const i=curWeek();if(mon===null||mon>2)mon=Math.floor(i/4);
+  let h=`<div class="row" style="margin-bottom:10px"><select id="mon">${[0,1,2].map(k=>`<option value="${k}"${k==mon?" selected":""}>Month ${k+1}: weeks ${k*4+1}–${k*4+4}</option>`).join("")}</select><button class="ghost" id="jump">Jump to current week</button></div>`;
+  for(let k=0;k<4;k++){const n=mon*4+k,w=S.w[n]||{},st=w.s||"Not Started",qs=QMAP[n].flatMap(m=>Q[m].map((x,j)=>[m+"."+j,x])),c=qs.filter(([id])=>S.q[id]).length;
+   h+=`<div class="card wk ${st=="Completed"?"s2":st=="In Progress"?"s1":""} ${n==i?"cur":""}" data-w="${n}"><div class="row" style="justify-content:space-between"><h3>Week ${n+1} · ${fmt(addDays(S.start,7*n))} – ${fmt(addDays(S.start,7*n+6))}</h3></div>
+   <p><b>Java/Spring:</b> ${J12[n]}</p><p><b>DSA:</b> ${D12[n]}</p><p><b>Build / Interview:</b> ${O12[n]}</p><p><b>AI habit:</b> ${A12[n]}</p>
+   <div class="row" style="margin:8px 0">${sel(WS,st,'data-f="s"')}<label class="sub">Hours <input type="number" min="0" max="100" style="width:70px" data-f="h" value="${esc(w.h??"")}"></label></div>
+   <textarea placeholder="Notes: what you learned, what is unclear…" data-f="n">${esc(w.n||"")}</textarea>
+   <details><summary>Interview questions (<span id="qw${n}">${c}/${qs.length}</span>)</summary>${qs.map(([id,x])=>`<label class="item ${S.q[id]?"d":""}"><span><span class="tag">${TY[x[0]]}</span>${esc(x.slice(2))}</span><input type="checkbox" data-q="${id}"${S.q[id]?" checked":""}></label>`).join("")}</details></div>`}
+  return h;
+}
+function aiTab(){
+  const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,q=Q[18],c=q.filter((_,k)=>S.q["18."+k]).length;
+  return `<div class="card"><h2>How AI helps a full-stack developer</h2>${li(["<b>Boilerplate:</b> controllers, DTOs, entities, mappers, Dockerfiles and CI configs in minutes. You review it, you own it.","<b>Tests:</b> generate JUnit/Mockito and Jasmine cases, then add the edge cases AI misses.","<b>Debugging:</b> paste stack traces, logs and SQL plans; ask for hypotheses, then verify them.","<b>Review and refactoring:</b> spot N+1 queries, missing validation, security holes and SOLID violations.","<b>SQL and performance:</b> explain plans, suggest indexes, rewrite slow queries.","<b>Learning Java fast:</b> map Angular ideas to Spring (DI, interceptors to filters, guards to method security).","<b>Docs and design:</b> README, OpenAPI docs, architecture diagrams, decision records.","<b>Reality check:</b> interviews still test fundamentals, so you must explain every line AI writes."])}</div>
+  <div class="card"><h2>Learn with AI without fooling yourself</h2>${li(["Try for 15–20 minutes first, then ask for a hint, not the full solution.","Ask AI to quiz you and to find bugs in your own solution.","Never commit code you cannot explain line by line.","Check APIs and versions in official docs; AI can invent methods.","For DSA, write the solution yourself; use AI only to review complexity and edge cases.","Never paste secrets, client code or company data into AI tools."])}</div>
+  <div class="card"><h2>AI features to add to your capstone</h2>${li(["Call an LLM from Spring Boot using Spring AI or a plain HTTP client.","Summarize or classify records (tickets, transactions, notes) behind a REST endpoint.","Chat over your own data with RAG: embeddings plus a vector store such as Postgres pgvector.","Guardrails: timeouts, retries, cost limits, caching, input validation, output filtering.","Show streaming responses in the Angular UI."])}</div>
+  <div class="card"><h2>AI interview questions · <span id="qc18">${c}/${q.length}</span></h2>${q.map((x,k)=>{const on=S.q["18."+k];return `<label class="item ${on?"d":""}"><span><span class="tag">${TY[x[0]]}</span>${esc(x.slice(2))}</span><input type="checkbox" data-q="18.${k}"${on?" checked":""}></label>`}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{if(e.target.id=="ex"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="progress.json";a.click();setSync("Exported: replace progress.json in your repo, then commit and push")}});
+document.addEventListener("change",e=>{if(e.target.id=="imf"){const f=e.target.files[0];if(f)f.text().then(t=>{try{S=Object.assign(blank(),JSON.parse(t));save();render()}catch(x){setSync("Invalid JSON file")}})}});
+function render(){
+  const y=scrollY;
+  $("nav").innerHTML=TABS.map((t,i)=>`<button class="${i==tab?"on":""}" data-tab="${i}">${t}</button>`).join("");
+  $("view").innerHTML=[dashN,weeklyN,dsa,topics,projects,interview,aiTab][tab]();
+  scrollTo(0,y);
+}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.tab!=null){tab=+t.dataset.tab;render();scrollTo(0,0)}
+  else if(t.dataset.go){tab=1;mon=null;render()}
+  else if(t.id=="jump"){mon=Math.floor(curWeek()/4);render()}
+  else if(t.id=="da"){const n=$("dn").value.trim();if(!n)return;S.d.push({n,t:$("dt").value.trim(),df:$("dd").value,st:$("ds").value,dt:today()});save();render()}
+  else if(t.dataset.del!=null){S.d.splice(+t.dataset.del,1);save();render()}
+  else if(t.id=="aa"){const c=$("ac").value.trim();if(!c)return;S.a.push({c,r:$("ar").value.trim(),st:$("as").value,dt:today()});save();render()}
+  else if(t.dataset.adel!=null){S.a.splice(+t.dataset.adel,1);save();render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target,w=t.closest("[data-w]"),p=t.closest("[data-p]"),tp=t.closest("[data-t]"),dr=t.closest("[data-d]"),ar=t.closest("[data-a]");
+  if(t.id=="st"){if(t.value){S.start=t.value;save();render()}}
+  else if(t.id=="mon"){mon=+t.value;render()}
+  else if(w&&t.dataset.f){const n=w.dataset.w;S.w[n]=S.w[n]||{};S.w[n][t.dataset.f]=t.value;save();if(t.dataset.f=="s")render()}
+  else if(p&&t.dataset.f){const n=p.dataset.p;S.p[n]=S.p[n]||{};let v=t.value;if(t.dataset.f=="g"&&v&&!/^https:\/\//i.test(v))v="";S.p[n][t.dataset.f]=v;save();if(t.dataset.f=="g"&&!v)t.value="";}
+  else if(tp){S.t[tp.dataset.t]=t.value;save();render()}
+  else if(dr&&t.hasAttribute("data-ds")){S.d[+dr.dataset.d].st=t.value;save();render()}
+  else if(ar&&t.hasAttribute("data-as")){S.a[+ar.dataset.a].st=t.value;save()}
+  else if(t.dataset.q){const a=t.dataset.q.split(".")[0];S.q[t.dataset.q]=t.checked;save();const e=document.getElementById("qc"+a);if(e)e.textContent=Q[+a].filter((_,k)=>S.q[a+"."+k]).length+"/"+Q[+a].length;t.closest(".item").classList.toggle("d",t.checked);const wc=t.closest("[data-w]");if(wc){const bx=wc.querySelectorAll("[data-q]"),el=document.getElementById("qw"+wc.dataset.w);if(el)el.textContent=[...bx].filter(b=>b.checked).length+"/"+bx.length}}
+  else if(t.dataset.c!=null){S.c[t.dataset.c]=t.checked;save();render()}
+});
+(async()=>{
+  let loc=null,rem=null,api=false;
+  try{const l=localStorage.getItem("fsp");if(l)loc=JSON.parse(l)}catch(e){}
+  try{const r=await fetch("api/progress",{cache:"no-store"});
+    if(r.ok){api=true;const t=await r.text();if(t)rem=JSON.parse(t)}}catch(e){}
+  if(!api){try{const r=await fetch("progress.json",{cache:"no-store"});if(r.ok)rem=await r.json()}catch(e){}}
+  const useRem=!!rem&&(!loc||(rem.updated||0)>(loc.updated||0)),pick=useRem?rem:loc;
+  if(pick)S=Object.assign(blank(),pick);
+  if(useRem){try{localStorage.setItem("fsp",JSON.stringify(S))}catch(e){}}
+  render();
+  setSync(api?(useRem?"Loaded from server":"Synced with server"):(useRem?"Loaded progress.json":"Saved in this browser"));
+  if(api&&!useRem&&loc)push();
+})();
+</script>
+</body>
+</html>
