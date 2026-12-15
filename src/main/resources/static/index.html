@@ -324,6 +324,12 @@
       .wk .note {
         margin: 6px 0;
       }
+      .qd > summary {
+        opacity: 0.55;
+      }
+      .qa .ans {
+        margin-top: 4px;
+      }
     </style>
   </head>
   <body>
@@ -343,6 +349,7 @@
     </div>
     <script src="notes.js"></script>
     <script src="examples.js"></script>
+    <script src="answers.js"></script>
     <script>
       const MONTHS = [
         [
@@ -952,7 +959,7 @@
    <p><b>Java/Spring:</b> ${J12[n]}</p><p><b>DSA:</b> ${D12[n]}</p><p><b>Build / Interview:</b> ${O12[n]}</p><p><b>AI habit:</b> ${A12[n]}</p>
    <div class="row" style="margin:8px 0">${sel(WS, st, 'data-f="s"')}<label class="sub">Hours <input type="number" min="0" max="100" style="width:70px" data-f="h" value="${esc(w.h ?? "")}"></label></div>
    <textarea placeholder="Notes: what you learned, what is unclear…" data-f="n">${esc(w.n || "")}</textarea>
-   <details><summary>Interview questions (<span id="qw${n}">${c}/${qs.length}</span>)</summary>${qs.map(([id, x]) => `<label class="item ${S.q[id] ? "d" : ""}"><span><span class="tag">${TY[x[0]]}</span>${esc(x.slice(2))}</span><input type="checkbox" data-q="${id}"${S.q[id] ? " checked" : ""}></label>`).join("")}</details>${weekNotesHTML(n)}</div>`;
+   <details><summary>Interview questions with answers (<span id="qw${n}">${c}/${qs.length}</span>)</summary>${qs.map(([id, x]) => qaHTML(id, x)).join("")}</details>${weekNotesHTML(n)}</div>`;
         }
         return h;
       }
@@ -963,12 +970,7 @@
         return `<div class="card"><h2>How AI helps a full-stack developer</h2>${li(["<b>Boilerplate:</b> controllers, DTOs, entities, mappers, Dockerfiles and CI configs in minutes. You review it, you own it.", "<b>Tests:</b> generate JUnit/Mockito and Jasmine cases, then add the edge cases AI misses.", "<b>Debugging:</b> paste stack traces, logs and SQL plans; ask for hypotheses, then verify them.", "<b>Review and refactoring:</b> spot N+1 queries, missing validation, security holes and SOLID violations.", "<b>SQL and performance:</b> explain plans, suggest indexes, rewrite slow queries.", "<b>Learning Java fast:</b> map Angular ideas to Spring (DI, interceptors to filters, guards to method security).", "<b>Docs and design:</b> README, OpenAPI docs, architecture diagrams, decision records.", "<b>Reality check:</b> interviews still test fundamentals, so you must explain every line AI writes."])}</div>
   <div class="card"><h2>Learn with AI without fooling yourself</h2>${li(["Try for 15–20 minutes first, then ask for a hint, not the full solution.", "Ask AI to quiz you and to find bugs in your own solution.", "Never commit code you cannot explain line by line.", "Check APIs and versions in official docs; AI can invent methods.", "For DSA, write the solution yourself; use AI only to review complexity and edge cases.", "Never paste secrets, client code or company data into AI tools."])}</div>
   <div class="card"><h2>AI features to add to your capstone</h2>${li(["Call an LLM from Spring Boot using Spring AI or a plain HTTP client.", "Summarize or classify records (tickets, transactions, notes) behind a REST endpoint.", "Chat over your own data with RAG: embeddings plus a vector store such as Postgres pgvector.", "Guardrails: timeouts, retries, cost limits, caching, input validation, output filtering.", "Show streaming responses in the Angular UI."])}</div>
-  <div class="card"><h2>AI interview questions · <span id="qc18">${c}/${q.length}</span></h2>${q
-    .map((x, k) => {
-      const on = S.q["18." + k];
-      return `<label class="item ${on ? "d" : ""}"><span><span class="tag">${TY[x[0]]}</span>${esc(x.slice(2))}</span><input type="checkbox" data-q="18.${k}"${on ? " checked" : ""}></label>`;
-    })
-    .join("")}</div>`;
+  <div class="card"><h2>AI interview questions · <span id="qc18">${c}/${q.length}</span></h2>${q.map((x, k) => qaHTML("18." + k, x)).join("")}</div>`;
       }
       document.addEventListener("click", (e) => {
         if (e.target.id == "ex") {
@@ -1032,6 +1034,11 @@
           ids = weekNotes(n);
         if (!ids.length) return "";
         return `<details><summary>${n == 11 ? "Final revision: notes not yet marked revised" : "Notes, answers and examples"} (${ids.length})</summary>${ids.map((i) => `<details class="note"><summary><span class="tag">${esc(N[i].c)}</span> <b>${esc(N[i].t)}</b> <span class="rvd" ${S.rv[N[i].t] ? "" : "hidden"}>✓</span></summary>${noteInner(N[i], i)}</details>`).join("")}</details>`;
+      }
+      function qaHTML(id, x) {
+        const a = (window.ANS || {})[id],
+          on = !!S.q[id];
+        return `<details class="note qa${on ? " qd" : ""}"><summary><span class="tag">${TY[x[0]]}</span> ${esc(x.slice(2))}</summary>${a ? `<h3>Interview-ready answer</h3><div class="ans">${esc(a[0])}</div>${a[1] ? `<pre class="ex">${esc(a[1])}</pre>` : ""}` : `<p class="sub">Answer not available.</p>`}<label class="sub"><input type="checkbox" data-q="${id}"${on ? " checked" : ""}> Practiced aloud</label></details>`;
       }
       function notesDone() {
         return (window.NOTES || []).filter((n) => S.rv[n.t]).length;
@@ -1201,7 +1208,10 @@
               Q[+a].filter((_, k) => S.q[a + "." + k]).length +
               "/" +
               Q[+a].length;
-          t.closest(".item").classList.toggle("d", t.checked);
+          {
+            const it = t.closest("details");
+            if (it) it.classList.toggle("qd", t.checked);
+          }
           const wc = t.closest("[data-w]");
           if (wc) {
             const bx = wc.querySelectorAll("[data-q]"),
